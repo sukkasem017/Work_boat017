@@ -7,16 +7,11 @@
 2. เปิดโฟลเดอร์ด้วย Visual Studio Code
 3. เปิด index.html ด้วย Live Server หรือเว็บเบราว์เซอร์
 
-## บัญชี Admin สำหรับทดลอง UI เท่านั้น
-- ชื่อผู้ใช้: admin123
-- รหัสผ่าน: 23456
-- เข้าผ่านหน้า Login โดยกรอกชื่อผู้ใช้และรหัสผ่านดังกล่าว
-
-Admin จะเห็นแผงจัดการนักศึกษา เพิ่ม/แก้ไข/ลบข้อมูลตัวอย่าง และเครื่องมือเพิ่ม/ลบรายการเอกสารตัวอย่าง
-
-## ข้อจำกัดและความปลอดภัย
-นี่เป็น Front-end prototype เท่านั้น การตรวจบัญชี Admin ทำใน JavaScript ฝั่ง browser จึงไม่ปลอดภัยและสามารถตรวจดู/แก้ไขได้จาก source code ห้ามนำบัญชีนี้ไปใช้จริง ห้ามใช้เก็บข้อมูลส่วนบุคคลจริง และห้าม deploy เป็นระบบ production จนกว่าจะย้ายการกำหนดสิทธิ์ไปควบคุมฝั่ง server/Supabase ด้วย Auth, RLS และ Storage Policies ที่ทดสอบแล้ว
-
-การเพิ่ม/แก้ไข/ลบในต้นแบบยังไม่บันทึกถาวร เมื่อ refresh หน้าเว็บข้อมูลตัวอย่างจะกลับมาเหมือนเดิม
+## การเชื่อมต่อ Supabase
+- ตั้งค่า URL และ publishable key ใน config.js (ห้ามใส่ service_role/secret key)
+- เปิดผ่าน Live Server หรือ web server (ไม่ใช่ดับเบิลคลิกไฟล์) เพื่อให้ session ทำงานถูกต้อง
+- ผู้ใช้ล็อกอินด้วย "รหัสนักศึกษา + รหัสผ่าน" ระบบแปลงเป็นอีเมลภายใน (รหัส@student.studentspace.app)
+- Admin เพิ่ม/ลบนักศึกษาผ่าน Edge Function admin-students ซึ่งตรวจ role ฝั่ง server ทุกครั้ง
+- สิทธิ์ทั้งหมดควบคุมด้วย RLS และ Storage Policies ใน supabase_schema.sql
 
 ดูคู่มือ คู่มือเชื่อมต่อ_Supabase.docx และ SQL supabase_schema.sql
