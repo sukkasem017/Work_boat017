@@ -10,7 +10,7 @@ create table if not exists public.student_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   student_code text unique not null, full_name text not null,
   education_level text default 'ปวส.', department text, year_level text,
-  email text, phone text, avatar_path text,
+  email text, phone text, avatar_path text, school text default 'วิทยาลัยเทคนิคนางรอง',
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 create table if not exists public.student_documents (

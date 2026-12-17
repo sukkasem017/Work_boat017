@@ -116,6 +116,7 @@ function renderProfile() {
   $('infoYear').textContent = p?.year_level || '-';
   $('infoEmail').textContent = p?.email || '-';
   $('infoPhone').textContent = p?.phone || '-';
+  $('infoSchool').textContent = p?.school || '-';
   $('profileAvatar').textContent = $('miniAvatar').textContent = initial(name);
 }
 $('editProfile').onclick = () => {
@@ -244,9 +245,12 @@ async function deleteDoc(d) {
 
 /* ---------- admin: students ---------- */
 async function loadStudents() {
-  const { data, error } = await sb.from('student_profiles').select('id,student_code,full_name,department').neq('id', me.id).order('student_code');
+  const { data, error } = await sb.from('student_profiles').select('*').neq('id', me.id).order('student_code');
   if (error) { toast('โหลดรายชื่อนักศึกษาไม่สำเร็จ'); return; }
-  students = (data || []).map(s => ({ id: s.id, code: s.student_code, name: s.full_name, dept: s.department || '' }));
+  students = (data || []).map(s => ({
+    id: s.id, code: s.student_code, name: s.full_name, dept: s.department || '',
+    level: s.education_level || '', year: s.year_level || '', email: s.email || '', phone: s.phone || '', school: s.school || ''
+  }));
   renderStudents();
 }
 function renderStudents() {
@@ -269,17 +273,28 @@ function renderStudents() {
 function openStudentModal(id) {
   editingId = id;
   $('adminModalTitle').textContent = id ? 'แก้ไขข้อมูลนักศึกษา' : 'เพิ่มข้อมูลนักศึกษา';
-  const s = id ? students.find(x => x.id === id) : { code: '', name: '', dept: '' };
+  const s = id ? students.find(x => x.id === id) : { code: '', name: '', dept: '', level: 'ปวส.', year: '', email: '', phone: '', school: 'วิทยาลัยเทคนิคนางรอง' };
   $('adminStudentCode').value = s.code; $('adminStudentName').value = s.name; $('adminStudentDept').value = s.dept;
+  $('adminStudentLevel').value = s.level; $('adminStudentYear').value = s.year; $('adminStudentEmail').value = s.email;
+  $('adminStudentPhone').value = s.phone; $('adminStudentSchool').value = s.school;
   $('adminModal').classList.remove('hidden');
 }
 $('addStudentBtn').onclick = () => openStudentModal(null);
 $('closeAdminModal').onclick = () => $('adminModal').classList.add('hidden');
 $('saveAdminStudent').onclick = async () => {
-  const s = { code: $('adminStudentCode').value.trim(), name: $('adminStudentName').value.trim(), dept: $('adminStudentDept').value.trim() };
-  if (!s.code || !s.name || !s.dept) { toast('กรุณากรอกข้อมูลให้ครบ'); return; }
+  const v = id => $(id).value.trim();
+  const s = {
+    code: v('adminStudentCode'), name: v('adminStudentName'), dept: v('adminStudentDept'),
+    level: v('adminStudentLevel'), year: v('adminStudentYear'), email: v('adminStudentEmail'),
+    phone: v('adminStudentPhone'), school: v('adminStudentSchool')
+  };
+  if (!s.code || !s.name || !s.dept) { toast('กรุณากรอกรหัส ชื่อ และสาขาวิชาให้ครบ'); return; }
+  if (s.email && !/^\S+@\S+\.\S+$/.test(s.email)) { toast('รูปแบบอีเมลไม่ถูกต้อง'); return; }
   if (editingId) {
-    const { error } = await sb.from('student_profiles').update({ student_code: s.code, full_name: s.name, department: s.dept }).eq('id', editingId);
+    const { error } = await sb.from('student_profiles').update({
+      student_code: s.code, full_name: s.name, department: s.dept, education_level: s.level || null,
+      year_level: s.year || null, email: s.email || null, phone: s.phone || null, school: s.school || null
+    }).eq('id', editingId);
     if (error) { toast(error.code === '23505' ? 'รหัสนักศึกษานี้ถูกใช้งานแล้ว' : 'บันทึกไม่สำเร็จ'); return; }
   } else {
     const password = prompt('ตั้งรหัสผ่านเริ่มต้นให้นักศึกษา (อย่างน้อย 8 ตัวอักษร)');
